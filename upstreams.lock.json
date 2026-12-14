@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "name": "reone",
+      "repo": "modawan/reone",
+      "revision": "e3a52a1624bcc518e3c825048ecd0f3a67edf738",
+      "licenseFile": "COPYING",
+      "licenseFamily": "GPL-3.0",
+      "role": "native runtime baseline"
+    },
+    {
+      "name": "xoreos",
+      "repo": "xoreos/xoreos",
+      "revision": "6774724d5c05e09ce0d01e00b8b62f956ddcb74b",
+      "licenseFile": "COPYING",
+      "licenseFamily": "GPL-3.0",
+      "role": "resource and scripting reference"
+    },
+    {
+      "name": "xoreos-tools",
+      "repo": "xoreos/xoreos-tools",
+      "revision": "c8fa3c363d48c9a338f3a3bf13ac3979233ca8b9",
+      "licenseFile": "COPYING",
+      "licenseFamily": "GPL-3.0",
+      "role": "resource tooling"
+    },
+    {
+      "name": "kotorjs",
+      "repo": "KobaltBlu/KotOR.js",
+      "revision": "03f645050f027ad51b7f051f6126e86d022bdfea",
+      "licenseFile": "LICENSE.md",
+      "licenseFamily": "GPL-3.0",
+      "role": "gameplay reference"
+    },
+    {
+      "name": "northern-lights",
+      "repo": "lachjames/NorthernLights",
+      "revision": "8dcfd2aee28546db7e42f2ab894a5127f4130021",
+      "licenseFile": "LICENSE",
+      "licenseFamily": "AGPL-3.0",
+      "role": "separate reference; no integration pending license review"
+    }
+  ]
+}
