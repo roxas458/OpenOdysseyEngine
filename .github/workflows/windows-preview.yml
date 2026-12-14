@@ -1,0 +1,57 @@
+name: Windows native preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: odyssey-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: windows-2022
+    env:
+      VCPKG_ROOT: C:/vcpkg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Stage pinned sources
+        run: python tools/fetch_upstreams.py
+      - name: Install native dependencies
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_ROOT/vcpkg.exe" install --triplet x64-windows boost-algorithm boost-endian boost-format boost-functional boost-program-options boost-json boost-stacktrace glm sdl2 sdl3 glew openal-soft libmad ffmpeg wxwidgets gtest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Configure native runtime
+        shell: pwsh
+        run: |
+          cmake -S .upstream/reone -B build/reone -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" "-DVCPKG_TARGET_TRIPLET=x64-windows" "-DCMAKE_PROJECT_reone_INCLUDE=$env:GITHUB_WORKSPACE/cmake/reone-overlay.cmake" "-DODYSSEY_ROOT=$env:GITHUB_WORKSPACE" -DBUILD_TESTS=ON
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile
+        run: cmake --build build/reone --config Release --parallel 2
+      - name: Test
+        run: ctest --test-dir build/reone -C Release --output-on-failure --no-tests=error
+      - name: Verify experimental build outputs
+        shell: pwsh
+        run: |
+          $bin = "build/reone/bin"
+          foreach ($name in @("engine.exe","odyssey-mount.exe","odyssey-resource.exe","shaderpack.erf")) {
+            if (-not (Test-Path (Join-Path $bin $name))) {
+              throw "Expected output missing: $name"
+            }
+          }
+      - name: Retain build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-preview-validation
+          path: |
+            build/reone/Testing/Temporary/
+            out/upstream-inventory.json
+          if-no-files-found: warn

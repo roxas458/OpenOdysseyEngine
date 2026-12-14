@@ -1,6 +1,6 @@
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(odyssey_native_dir "${CMAKE_CURRENT_LIST_DIR}")
-add_library(odyssey_resources STATIC "${odyssey_native_dir}/src/resources.cpp")
+add_library(odyssey_resources STATIC "${odyssey_native_dir}/src/resources.cpp" "${odyssey_native_dir}/src/mount.cpp")
 target_include_directories(odyssey_resources PUBLIC "${odyssey_native_dir}/include")
 target_compile_features(odyssey_resources PUBLIC cxx_std_17)
 target_precompile_headers(odyssey_resources PRIVATE "${CMAKE_SOURCE_DIR}/src/pch.h")
@@ -11,3 +11,8 @@ target_link_libraries(odyssey-resource PRIVATE odyssey_resources)
 set_target_properties(odyssey-resource PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 add_test(NAME odyssey-resource-fixtures
   COMMAND "${Python3_EXECUTABLE}" "${ODYSSEY_ROOT}/tests/resource_fixtures.py" --probe "$<TARGET_FILE:odyssey-resource>")
+add_executable(odyssey-mount "${odyssey_native_dir}/src/mount_main.cpp")
+target_link_libraries(odyssey-mount PRIVATE odyssey_resources)
+set_target_properties(odyssey-mount PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+add_test(NAME odyssey-mount-fixtures
+  COMMAND "${Python3_EXECUTABLE}" "${ODYSSEY_ROOT}/tests/mount_fixtures.py" --mount "$<TARGET_FILE:odyssey-mount>")
