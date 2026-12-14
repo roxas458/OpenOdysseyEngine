@@ -1,0 +1,59 @@
+name: Upstream source and native baseline
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: odyssey-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify all locked sources
+        run: python3 tools/fetch_upstreams.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-inventory
+          path: out/upstream-inventory.json
+          if-no-files-found: error
+
+  native-baseline:
+    runs-on: ubuntu-latest
+    container:
+      image: ubuntu:25.10
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates python3 cmake ninja-build build-essential libboost-all-dev libsdl3-dev libgl-dev libglew-dev libopenal-dev libmad0-dev libwxgtk3.2-dev libgmock-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev
+      - uses: actions/checkout@v4
+      - name: Fetch pinned reone source
+        shell: bash
+        run: |
+          revision=$(python3 -c 'import json; print(next(x["revision"] for x in json.load(open("upstreams.lock.json"))["sources"] if x["name"] == "reone"))')
+          mkdir -p .upstream/reone
+          git -C .upstream/reone init
+          git -C .upstream/reone remote add origin https://github.com/modawan/reone.git
+          GIT_LFS_SKIP_SMUDGE=1 git -C .upstream/reone fetch --depth=1 origin "$revision"
+          GIT_LFS_SKIP_SMUDGE=1 git -C .upstream/reone checkout --detach "$revision"
+          test "$(git -C .upstream/reone rev-parse HEAD)" = "$revision"
+      - name: Configure native baseline
+        run: cmake -S .upstream/reone -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
+      - name: Compile native baseline
+        run: cmake --build build --parallel 2
+      - name: Run upstream tests
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Retain test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-test-logs
+          path: build/Testing/Temporary/
+          if-no-files-found: ignore
