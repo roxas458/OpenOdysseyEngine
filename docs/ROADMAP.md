@@ -1,19 +1,16 @@
 # Integration roadmap
 
 ## 0.1.0 — Source foundation
-- Lock exact upstream revisions and stage the source trees without importing Git history.
-- Generate source inventories and review file-level licenses and bundled assets.
-- Establish a clean native reone build and run upstream tests.
+Pinned upstream revisions, reproducible staging, source inventories, root-license review and native baseline CI. Baseline workflow completed successfully.
 
-## 0.2.0 — Native resource integration
-- Design resource adapters between the native runtime and reviewed xoreos readers and tooling.
-- Add format-specific tests using synthetic fixtures for KEY/BIF, RIM, ERF, GFF, TLK and 2DA.
-- Avoid duplicating runtime ownership or replacing working subsystems without regression tests.
+## 0.2.0 — Resource integration (development)
+CMake superbuild for reone and xoreos-tools, linked C++ resource adapter, six synthetic format fixtures and TLK cross-tool test. CI results for this revision must be verified before declaring the milestone complete.
+
+## 0.3.0 — Resource mounting and gameplay bootstrap
+- Resolve KEY/BIF pairs, archive priority and override directories through native resource containers.
+- Add extraction and lookup regression tests, compare archive entries with xoreos tooling.
+- Validate a lawful KOTOR installation and native menu/module loading.
+- Diagnose mismatches before making changes to runtime gameplay.
 
 ## Later milestones
-- Compare dialogue, scripting, quests and animation behavior with KotOR.js and other reviewed references.
-- Validate campaign behavior with lawful original game data.
-- Support Windows and Linux first; evaluate macOS, Android and iOS after desktop validation.
-- Keep upstream attribution and license evidence for every incorporated module.
-
-No playable release, unified runtime or mobile compatibility is claimed at this stage.
+Dialogue, scripting, quests, rendering, animation and desktop/mobile validation. Preserve attribution and review individual modules before incorporation. No complete gameplay or mobile support is claimed.
