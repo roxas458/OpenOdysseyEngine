@@ -2,30 +2,36 @@
 
 **Independent open-source Odyssey engine integration for Star Wars: Knights of the Old Republic I & II.**
 
-[![Native baseline](https://github.com/roxas458/OpenOdysseyEngine/actions/workflows/native-baseline.yml/badge.svg)](https://github.com/roxas458/OpenOdysseyEngine/actions/workflows/native-baseline.yml)
+[![Native integration](https://github.com/roxas458/OpenOdysseyEngine/actions/workflows/native-baseline.yml/badge.svg)](https://github.com/roxas458/OpenOdysseyEngine/actions/workflows/native-baseline.yml)
 
-## Status — 0.1.0 development foundation
+## 0.2.0 — Unified Native Runtime & Resource Integration (development)
 
-The project pins five upstream source trees and provides automated source staging, inventory and native reone build validation. Source trees are fetched into an ignored working directory, not vendored into this repository yet. A unified playable runtime has not been implemented or validated.
+The CMake superbuild compiles the pinned native reone runtime and independent xoreos-tools projects. A C++ resource adapter is linked to reone's actual resource library and exposes KEY, BIF, RIM, ERF, GFF and TLK inspection. Synthetic fixture tests exercise the readers, and a cross-tool test compares TLK text with xoreos-tools. Retail campaign compatibility is not validated. Upstream code is staged locally at pinned revisions, not copied into the Git history.
 
-| Upstream | Intended role |
-| --- | --- |
-| reone | Native C++ engine baseline |
-| xoreos | Resource formats and scripting reference |
-| xoreos-tools | Resource tooling |
-| KotOR.js | Gameplay and UI reference |
-| Northern Lights | Separate reference pending license review |
+### Build on Linux
 
-## Development
+Install the dependencies listed in the [CI workflow](.github/workflows/native-baseline.yml), then:
 
 ```sh
 python3 tools/fetch_upstreams.py
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel 2
+ctest --test-dir build/reone --output-on-failure
+python3 tests/resource_fixtures.py --probe build/reone/bin/odyssey-resource --tlk2xml build/xoreos-tools/bin/tlk2xml
 ```
 
-This stages exact revisions from [upstreams.lock.json](upstreams.lock.json) and generates a source inventory in `out/`. The GitHub Actions workflow also stages sources and attempts to compile and test the pinned reone baseline on Linux. No upstream Git history is imported.
+The resource inspector is intended for trusted local game data, not adversarial files. It reports entry counts and selected text, rather than a complete archive extraction or editing API.
 
-See [the roadmap](docs/ROADMAP.md) and [third-party notices](THIRD_PARTY_NOTICES.md) for integration scope, source attribution and licensing. Original game data is not provided. A lawful game installation is required for future compatibility testing.
+### Upstream roles
 
-## License
+| Upstream | Role |
+| --- | --- |
+| reone | Native C++ engine and linked resource readers |
+| xoreos-tools | Separately built resource tools and TLK cross-check |
+| xoreos | Reference for future resource and scripting integration |
+| KotOR.js | Gameplay and UI reference |
+| Northern Lights | Separate reference pending license review |
 
-New project code is GPL-3.0. Upstream code retains its applicable licenses and original authorship; individual modules and bundled dependencies require review before incorporation. This project is unofficial and not affiliated with the original game developers or publishers.
+See [roadmap](docs/ROADMAP.md), [integration notes](docs/INTEGRATION.md), and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+New project code is GPL-3.0. Upstream code retains its licenses and original authorship. No original game data is distributed. A lawful game installation is required for gameplay validation. This is an unofficial project.
