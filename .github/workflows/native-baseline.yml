@@ -24,6 +24,8 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates python3 cmake ninja-build build-essential libboost-all-dev libsdl3-dev libgl-dev libglew-dev libopenal-dev libmad0-dev libwxgtk3.2-dev libgmock-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev libxml2-dev liblzma-dev zlib1g-dev
       - uses: actions/checkout@v4
+      - name: Trust only the checked-out CI workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Stage all pinned sources
         run: python3 tools/fetch_upstreams.py
       - name: Configure unified superbuild
