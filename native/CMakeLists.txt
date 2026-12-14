@@ -1,0 +1,12 @@
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_library(odyssey_resources STATIC src/resources.cpp)
+target_include_directories(odyssey_resources PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_compile_features(odyssey_resources PUBLIC cxx_std_17)
+target_precompile_headers(odyssey_resources PRIVATE "${CMAKE_SOURCE_DIR}/src/pch.h")
+target_link_libraries(odyssey_resources PRIVATE resource system)
+add_dependencies(odyssey_resources compiler_version)
+add_executable(odyssey-resource src/main.cpp)
+target_link_libraries(odyssey-resource PRIVATE odyssey_resources)
+set_target_properties(odyssey-resource PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+add_test(NAME odyssey-resource-fixtures
+  COMMAND "${Python3_EXECUTABLE}" "${ODYSSEY_ROOT}/tests/resource_fixtures.py" --probe "$<TARGET_FILE:odyssey-resource>")
