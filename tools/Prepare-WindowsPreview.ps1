@@ -32,8 +32,11 @@ if (Test-Path -LiteralPath $share) {
 if ($LASTEXITCODE -ne 0) { throw "vcpkg list failed" }
 & git -C $VcpkgRoot rev-parse HEAD | Set-Content -LiteralPath (Join-Path $dest "sources/vcpkg-revision.txt")
 if ($LASTEXITCODE -ne 0) { throw "vcpkg provenance unavailable" }
-& git -C $root archive --format=zip --output=(Join-Path $dest "sources/OpenOdysseyEngine.zip") HEAD
+& git -C $root archive --format=zip "--output=$(Join-Path $dest 'sources/OpenOdysseyEngine.zip')" HEAD
 if ($LASTEXITCODE -ne 0) { throw "Project source archive failed" }
-& git -C (Join-Path $root ".upstream/reone") archive --format=zip --output=(Join-Path $dest "sources/reone.zip") HEAD
+& git -C (Join-Path $root ".upstream/reone") archive --format=zip "--output=$(Join-Path $dest 'sources/reone.zip')" HEAD
 if ($LASTEXITCODE -ne 0) { throw "Upstream source archive failed" }
+Get-ChildItem -LiteralPath (Join-Path $dest "bin") -File | Sort-Object Name | ForEach-Object {
+    [PSCustomObject]@{ name = $_.Name; bytes = $_.Length; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dest "sources/runtime-manifest.json") -Encoding UTF8
 Write-Host "Local preview staged: $dest"

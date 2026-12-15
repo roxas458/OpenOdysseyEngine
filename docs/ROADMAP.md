@@ -20,5 +20,11 @@ Linux 0.3.0 integration CI passed; Windows failed at source staging before compi
 - Synthetic TSL/MOD tests and additional xoreos-tools extraction comparison.
 - Full runtime policy and dependency redistribution review remain open.
 
+## 0.4.1 — First playable build (development)
+- Linux 0.4.0 passed; Windows 0.4.0 failed before compilation because the dependency root changed.
+- Fix the Windows toolchain root and validate packaged diagnostics for both synthetic installations.
+- Confirm real retail menu, character creation, first area, controls, animation, graphics and sound before claiming playable status.
+- Publish binaries only after successful Windows testing and license/source review.
+
 ## Later milestones
 Dialogue, scripting, quests, rendering, animation and desktop/mobile validation. Preserve attribution and review individual modules before incorporation. No complete gameplay or mobile support is claimed.

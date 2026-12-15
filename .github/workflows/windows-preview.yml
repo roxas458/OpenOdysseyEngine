@@ -12,7 +12,7 @@ jobs:
   native:
     runs-on: windows-2022
     env:
-      VCPKG_ROOT: C:/vcpkg
+      ODYSSEY_VCPKG_ROOT: C:/vcpkg
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,15 +23,23 @@ jobs:
       - name: Install native dependencies
         shell: pwsh
         run: |
-          & "$env:VCPKG_ROOT/vcpkg.exe" install --triplet x64-windows boost-algorithm boost-endian boost-format boost-functional boost-program-options boost-json boost-stacktrace glm sdl2 sdl3 glew openal-soft libmad ffmpeg wxwidgets gtest
+          & "$env:ODYSSEY_VCPKG_ROOT/vcpkg.exe" install --triplet x64-windows boost-algorithm boost-endian boost-format boost-functional boost-program-options boost-exception boost-json boost-regex boost-stacktrace glm sdl2 sdl3 glew openal-soft libmad ffmpeg wxwidgets gtest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+      - name: Verify the actual dependency root
+        shell: pwsh
+        run: |
+          $root = $env:ODYSSEY_VCPKG_ROOT
+          foreach ($path in @("scripts/buildsystems/vcpkg.cmake","installed/x64-windows/include/boost/version.hpp","installed/x64-windows/share/boost-program-options","installed/x64-windows/share/boost-json","installed/x64-windows/share/boost-exception","installed/x64-windows/share/boost-regex")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root $path))) { throw "Missing dependency: $path under $root" }
+          }
+          Write-Host "Using vcpkg: $root (Visual Studio default: $env:VCPKG_ROOT)"
       - name: Configure native runtime
         shell: pwsh
         run: |
-          cmake -S .upstream/reone -B build/reone -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" "-DVCPKG_TARGET_TRIPLET=x64-windows" "-DCMAKE_PROJECT_reone_INCLUDE=$env:GITHUB_WORKSPACE/cmake/reone-overlay.cmake" "-DODYSSEY_ROOT=$env:GITHUB_WORKSPACE" -DBUILD_TESTS=ON
+          cmake -S .upstream/reone -B build/reone -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_TOOLCHAIN_FILE=$env:ODYSSEY_VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" "-DVCPKG_TARGET_TRIPLET=x64-windows" "-DVCPKG_INSTALLED_DIR=$env:ODYSSEY_VCPKG_ROOT/installed" "-DVCPKG_MANIFEST_MODE=OFF" "-DCMAKE_POLICY_DEFAULT_CMP0167=NEW" "-DCMAKE_PROJECT_reone_INCLUDE=$env:GITHUB_WORKSPACE/cmake/reone-overlay.cmake" "-DODYSSEY_ROOT=$env:GITHUB_WORKSPACE" -DBUILD_TESTS=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile
         run: cmake --build build/reone --config Release --parallel 2
@@ -48,9 +56,11 @@ jobs:
           }
       - name: Stage experimental local preview
         shell: pwsh
-        run: ./tools/Prepare-WindowsPreview.ps1 -Bin build/reone/bin -VcpkgRoot $env:VCPKG_ROOT
+        run: ./tools/Prepare-WindowsPreview.ps1 -Bin build/reone/bin -VcpkgRoot $env:ODYSSEY_VCPKG_ROOT
       - name: Test staged diagnostic executable
         run: python tests/mount_fixtures.py --mount out/windows-preview/bin/odyssey-mount.exe
+      - name: Validate staged launcher without commercial data
+        run: python tests/windows_preview.py --preview out/windows-preview
       - name: Retain build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -61,4 +71,6 @@ jobs:
             out/upstream-inventory.json
             out/windows-preview/sources/vcpkg-packages.txt
             out/windows-preview/sources/vcpkg-revision.txt
+            out/windows-preview-validation.json
+            build/reone/CMakeCache.txt
           if-no-files-found: warn

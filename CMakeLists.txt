@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(OpenOdysseyEngine VERSION 0.4.0 LANGUAGES NONE)
+project(OpenOdysseyEngine VERSION 0.4.1 LANGUAGES NONE)
 include(ExternalProject)
 option(ODYSSEY_XOREOS_TOOLS "Build independent xoreos resource tools" ON)
 set(UPSTREAM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.upstream" CACHE PATH "Pinned source checkout directory")
