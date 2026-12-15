@@ -9,6 +9,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mount", type=Path, required=True)
     parser.add_argument("--unrim", type=Path)
+    parser.add_argument("--unerf", type=Path)
     args = parser.parse_args()
     exe = str(args.mount.resolve())
     data = {k: v[0] for k, v in fixtures().items()}
@@ -45,7 +46,22 @@ def main():
             subprocess.run([str(args.unrim.resolve()), "e", str(root / "modules/demo.rim")], cwd=compare, check=True)
             if (compare / "sample.txt").read_bytes() != b"room":
                 raise RuntimeError("xoreos RIM payload mismatch")
-        print("Mount, precedence, extraction and optional cross-tool checks passed")
+        # Re-probe the same synthetic layout as TSL, and exercise a MOD archive.
+        (root / "streamwaves").rmdir()
+        (root / "streamvoice").mkdir()
+        (root / "override/sample.txt").unlink()
+        (root / "modules/second.mod").write_bytes(b"MOD " + data["erf"][4:-4] + b"mod!")
+        result = subprocess.check_output([exe, "probe", str(root)], text=True).splitlines()
+        if "TSL" not in result or "module=second" not in result:
+            raise RuntimeError(f"TSL probe failed: {result}")
+        extract("second", b"mod!", "second.mod")
+        if args.unerf:
+            compare = root / "erf-compare"
+            compare.mkdir()
+            subprocess.run([str(args.unerf.resolve()), "e", str(root / "modules/second.mod")], cwd=compare, check=True)
+            if (compare / "sample.txt").read_bytes() != b"mod!":
+                raise RuntimeError("xoreos ERF/MOD payload mismatch")
+        print("KOTOR and TSL synthetic probes, mounting, extraction and optional cross-tool checks passed")
 
 if __name__ == "__main__":
     main()

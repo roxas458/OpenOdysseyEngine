@@ -12,9 +12,13 @@ CMake superbuild for reone and xoreos-tools, linked C++ resource adapter, six sy
 - Validate a lawful KOTOR installation and native menu/module loading.
 - Diagnose mismatches before making changes to runtime gameplay.
 
-## 0.4.0 — Retail runtime validation
+Linux 0.3.0 integration CI passed; Windows failed at source staging before compilation.
+
+## 0.4.0 — Retail runtime validation (development)
 - Validate menu startup, graphical/audio initialization and module entry on a lawful local game installation.
-- Expand diagnostic mounting toward full runtime policy and validate Windows packaging and dependency licenses.
+- Windows-only source selection, local preview staging and diagnostic capture; verify Windows CI.
+- Synthetic TSL/MOD tests and additional xoreos-tools extraction comparison.
+- Full runtime policy and dependency redistribution review remain open.
 
 ## Later milestones
 Dialogue, scripting, quests, rendering, animation and desktop/mobile validation. Preserve attribution and review individual modules before incorporation. No complete gameplay or mobile support is claimed.

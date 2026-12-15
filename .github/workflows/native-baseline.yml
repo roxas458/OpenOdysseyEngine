@@ -35,7 +35,7 @@ jobs:
       - name: Cross-check resource readers
         run: python3 tests/resource_fixtures.py --probe build/reone/bin/odyssey-resource --tlk2xml build/xoreos-tools/bin/tlk2xml
       - name: Cross-check mounted RIM extraction
-        run: python3 tests/mount_fixtures.py --mount build/reone/bin/odyssey-mount --unrim build/xoreos-tools/bin/unrim
+        run: python3 tests/mount_fixtures.py --mount build/reone/bin/odyssey-mount --unrim build/xoreos-tools/bin/unrim --unerf build/xoreos-tools/bin/unerf
       - name: Retain validation logs
         if: always()
         uses: actions/upload-artifact@v4

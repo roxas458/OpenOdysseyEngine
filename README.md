@@ -4,9 +4,9 @@
 
 [![Native integration](https://github.com/roxas458/OpenOdysseyEngine/actions/workflows/native-baseline.yml/badge.svg)](https://github.com/roxas458/OpenOdysseyEngine/actions/workflows/native-baseline.yml)
 
-## 0.3.0 — Native Resource Mounting & Gameplay Bootstrap (development)
+## 0.4.0 — Native Game Startup & Retail Runtime Validation (development)
 
-The CMake superbuild compiles the pinned native reone runtime and independent xoreos-tools projects. A C++ resource adapter is linked to reone's actual resource library and exposes KEY, BIF, RIM, ERF, GFF and TLK inspection. Synthetic fixture tests exercise the readers, and a cross-tool test compares TLK text with xoreos-tools. The previous 0.2.0 hotfix passed Linux CI. Version 0.3.0 adds native KEY/BIF mounting, Override lookup, selected RIM/MOD module inspection, explicit resource extraction, synthetic cross-tool RIM tests, a Windows build workflow and a PowerShell runtime bootstrap. These new changes await CI validation. Retail menu and campaign compatibility are not validated. Upstream code is staged locally at pinned revisions, not copied into the Git history.
+The CMake superbuild compiles the pinned native reone runtime and independent xoreos-tools projects. A C++ resource adapter is linked to reone's actual resource library and exposes KEY, BIF, RIM, ERF, GFF and TLK inspection. Synthetic fixture tests exercise the readers, and a cross-tool test compares TLK text with xoreos-tools. The previous 0.2.0 hotfix passed Linux CI. Version 0.3.0 adds native KEY/BIF mounting, Override lookup, selected RIM/MOD module inspection, explicit resource extraction, synthetic cross-tool RIM tests, a Windows build workflow and a PowerShell runtime bootstrap. Linux CI for 0.3.0 passed, including cross-tool RIM extraction. Windows source staging failed because a reference project contains Windows-invalid paths. Version 0.4.0 restricts Windows staging to reone, adds TSL/MOD synthetic coverage, xoreos ERF extraction comparison, preview staging and session diagnostics. The new Windows and Linux builds are not yet verified. Retail menu and campaign compatibility are not validated. Upstream code is staged locally at pinned revisions, not copied into the Git history.
 
 ### Build on Linux
 
@@ -40,4 +40,4 @@ New project code is GPL-3.0. Upstream code retains its licenses and original aut
 
 `odyssey-mount probe GAME_DIR` checks the native KEY/BIF index, dialog table and module discovery. `odyssey-mount extract GAME_DIR MODULE_OR_DASH RESREF EXT OUTPUT` extracts one resource without intentionally overwriting a file. The diagnostic lookup is a subset of the full reone runtime policy; no save-state mounting is implemented here.
 
-Windows build instructions: [docs/WINDOWS.md](docs/WINDOWS.md). No retail assets are required in CI or included in artifacts.
+Windows build instructions: [docs/WINDOWS.md](docs/WINDOWS.md). No retail assets are required in CI or included in artifacts. See [retail validation](docs/RETAIL_VALIDATION.md) for the manual test checklist.

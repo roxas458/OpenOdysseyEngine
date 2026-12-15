@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Stage pinned upstream source checkouts for review, without changing project history."""
+import argparse
 import hashlib
 import json
 import os
@@ -17,9 +18,18 @@ def git(path, *args):
 
 def main():
     manifest = json.loads((ROOT / "upstreams.lock.json").read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", action="append", help="Stage only this named source; repeat as needed")
+    args = parser.parse_args()
+    known = {source["name"] for source in manifest["sources"]}
+    selected = set(args.source or known)
+    if selected - known:
+        parser.error("Unknown sources: " + ", ".join(sorted(selected - known)))
     CACHE.mkdir(exist_ok=True)
     records = []
     for source in manifest["sources"]:
+        if source["name"] not in selected:
+            continue
         name, repo, revision = (source[k] for k in ("name", "repo", "revision"))
         if not re.fullmatch(r"[a-z0-9-]+", name) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", revision):
             raise ValueError("Invalid locked upstream entry")

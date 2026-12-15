@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Stage pinned sources
-        run: python tools/fetch_upstreams.py
+        run: python tools/fetch_upstreams.py --source reone
       - name: Install native dependencies
         shell: pwsh
         run: |
@@ -46,6 +46,11 @@ jobs:
               throw "Expected output missing: $name"
             }
           }
+      - name: Stage experimental local preview
+        shell: pwsh
+        run: ./tools/Prepare-WindowsPreview.ps1 -Bin build/reone/bin -VcpkgRoot $env:VCPKG_ROOT
+      - name: Test staged diagnostic executable
+        run: python tests/mount_fixtures.py --mount out/windows-preview/bin/odyssey-mount.exe
       - name: Retain build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,4 +59,6 @@ jobs:
           path: |
             build/reone/Testing/Temporary/
             out/upstream-inventory.json
+            out/windows-preview/sources/vcpkg-packages.txt
+            out/windows-preview/sources/vcpkg-revision.txt
           if-no-files-found: warn
