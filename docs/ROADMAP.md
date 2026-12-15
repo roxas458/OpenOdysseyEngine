@@ -26,5 +26,11 @@ Linux 0.3.0 integration CI passed; Windows failed at source staging before compi
 - Confirm real retail menu, character creation, first area, controls, animation, graphics and sound before claiming playable status.
 - Publish binaries only after successful Windows testing and license/source review.
 
+## 0.4.2 — Windows runtime validation (development)
+- Windows 0.4.1 compiled successfully, passed 3/3 CTest tests and staged a preview; final launcher test failed on SystemRoot casing. Linux CI passed.
+- Fix launcher test, verify native executable argument handling, reject incomplete installation, generate and verify local Windows ZIP.
+- Real menu, character creation, Endar Spire, audio and graphical gameplay remain untested; no retail game data is available in CI.
+- Public binary redistribution remains pending dependency license and corresponding-source review.
+
 ## Later milestones
 Dialogue, scripting, quests, rendering, animation and desktop/mobile validation. Preserve attribution and review individual modules before incorporation. No complete gameplay or mobile support is claimed.

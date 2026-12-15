@@ -14,8 +14,9 @@ def main():
     args = parser.parse_args()
     preview = args.preview.resolve()
     # Do not let the diagnostic pass only because vcpkg DLLs happen to be on PATH.
-    env = dict(os.environ)
-    windows = Path(env["SystemRoot"])
+    # Windows os.environ resolves keys case-insensitively; a plain dict does not.
+    windows = Path(os.environ["SystemRoot"])
+    env = {key: value for key, value in os.environ.items() if key.upper() != "PATH"}
     env["PATH"] = os.pathsep.join(map(str, (windows / "System32", windows, windows / "System32" / "WindowsPowerShell" / "v1.0")))
     manifest = json.loads((preview / "sources/runtime-manifest.json").read_text(encoding="utf-8-sig"))
     for entry in manifest:
@@ -26,6 +27,11 @@ def main():
     report = {"manifest": "pass", "games": {}, "retailMenu": "not_tested", "firstArea": "not_tested"}
     with tempfile.TemporaryDirectory(prefix="odyssey test ") as temp:
         temp = Path(temp)
+        # Exercise the actual engine entry point and DLL loading, without graphics or game data.
+        smoke = subprocess.run([str(preview / "bin/engine.exe"), "--odyssey-invalid-smoke-option"], cwd=temp, env=env, capture_output=True, text=True, errors="replace", timeout=60)
+        if smoke.returncode != 1 or "Error parsing options:" not in smoke.stderr:
+            raise RuntimeError(f"Native entry point did not reject invalid arguments: {smoke.returncode}: {smoke.stderr}")
+        report["nativeEntryPoint"] = "pass"
         for game, voice in (("KOTOR", "streamwaves"), ("TSL", "streamvoice")):
             root = temp / (game + " installation")
             root.mkdir()
@@ -44,6 +50,17 @@ def main():
             if result["probeExit"] != 0 or result["runtimeExit"] is not None or game not in stdout.splitlines() or "module=demo" not in stdout.splitlines():
                 raise RuntimeError("Unexpected launcher result for " + game)
             report["games"][game] = "synthetic_probe_pass"
+        # An incomplete installation must fail before entering the native game.
+        missing = temp / "incomplete installation"
+        missing.mkdir()
+        logs = temp / "failure logs"
+        command = [str(windows / "System32/WindowsPowerShell/v1.0/powershell.exe"), "-NoProfile", "-File", str(preview / "Start-Odyssey.ps1"), "-GamePath", str(missing), "-LogRoot", str(logs), "-ProbeOnly"]
+        result = subprocess.run(command, cwd=preview, env=env, timeout=120)
+        session, = logs.glob("session-*")
+        failure = json.loads((session / "report.json").read_text(encoding="utf-8-sig"))
+        if result.returncode == 0 or not failure["probeExit"] or failure["runtimeExit"] is not None:
+            raise RuntimeError("Incomplete installation was not rejected")
+        report["missingGameData"] = "pass"
     path = Path("out/windows-preview-validation.json")
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

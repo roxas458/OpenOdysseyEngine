@@ -25,4 +25,6 @@ try {
     Invoke-Checked ctest @("--test-dir","build/reone","--output-on-failure","--no-tests=error")
     & (Join-Path $PSScriptRoot "Prepare-WindowsPreview.ps1") -Bin "build/reone/bin" -VcpkgRoot $VcpkgRoot
     Invoke-Checked python @("tests/windows_preview.py","--preview","out/windows-preview")
+    Invoke-Checked python @("tests/test_zip_preview.py")
+    Invoke-Checked python @("tools/zip_preview.py","--preview","out/windows-preview","--output","out/OpenOdysseyEngine-0.4.2-windows-x64.zip")
 } finally { Pop-Location }
